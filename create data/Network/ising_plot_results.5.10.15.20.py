@@ -2,9 +2,9 @@
 import os
 import glob
 import re
+import csv
 import numpy as np
 import matplotlib.pyplot as plt
-
 
 # ============================================================
 # 1. Settings
@@ -41,20 +41,11 @@ def analyze_lattice(L):
     print(f" Analyzing {L} x {L} Ising Model")
     print("==========================================")
 
-    # Input and output directories
-    input_path = os.path.join(
-        INPUT_DIR,
-        f"L_{L}"
-    )
-
-    output_path = os.path.join(
-        OUTPUT_DIR,
-        f"L_{L}"
-    )
+    input_path = os.path.join(INPUT_DIR, f"L_{L}")
+    output_path = os.path.join(OUTPUT_DIR, f"L_{L}")
 
     os.makedirs(output_path, exist_ok=True)
 
-    # Find NPZ files
     npz_files = glob.glob(
         os.path.join(input_path, "spins_T_*.npz")
     )
@@ -82,10 +73,7 @@ def analyze_lattice(L):
         with np.load(file_path) as data:
 
             T = float(data["temperature"])
-
             magnetization = data["magnetization"]
-
-            # Number of spins
             N = int(data["number_of_spins"])
 
             # Mean absolute magnetization
@@ -110,7 +98,6 @@ def analyze_lattice(L):
             f"Chi={chi:.5f}"
         )
 
-    # Convert to NumPy arrays
     temperatures = np.array(temperatures)
     mean_magnetizations = np.array(mean_magnetizations)
     susceptibilities = np.array(susceptibilities)
@@ -122,9 +109,7 @@ def analyze_lattice(L):
     peak_index = np.argmax(susceptibilities)
 
     critical_temperature = temperatures[peak_index]
-
     peak_susceptibility = susceptibilities[peak_index]
-
     peak_magnetization = mean_magnetizations[peak_index]
 
     print("\n===== Critical Point =====")
@@ -134,7 +119,7 @@ def analyze_lattice(L):
     print(f"Mean Magnetization at Tc: {peak_magnetization:.5f}")
 
     # ========================================================
-    # 6. Mean Magnetization vs Temperature
+    # 6. Mean Magnetization vs Temperature (Individual)
     # ========================================================
 
     plt.figure(figsize=(8, 5))
@@ -156,7 +141,7 @@ def analyze_lattice(L):
         label=f"Theoretical Tc = {THEORETICAL_TC}"
     )
 
-    # Critical temperature from susceptibility peak
+    # Black vertical line at susceptibility peak temperature
     plt.axvline(
         x=critical_temperature,
         color="black",
@@ -188,7 +173,7 @@ def analyze_lattice(L):
     plt.close()
 
     # ========================================================
-    # 7. Susceptibility vs Temperature
+    # 7. Susceptibility vs Temperature (Individual)
     # ========================================================
 
     plt.figure(figsize=(8, 5))
@@ -210,7 +195,7 @@ def analyze_lattice(L):
         label=f"Theoretical Tc = {THEORETICAL_TC}"
     )
 
-    # Critical temperature from susceptibility peak
+    # Black vertical line at susceptibility peak
     plt.axvline(
         x=critical_temperature,
         color="black",
@@ -285,7 +270,6 @@ def analyze_lattice(L):
     print("Number of temperature points:", len(temperatures))
     print("Output directory:", output_path)
 
-    # Return results for comparison
     return {
         "L": L,
         "temperatures": temperatures,
@@ -308,7 +292,6 @@ def main():
         result = analyze_lattice(L)
 
         if result is not None:
-
             all_results[L] = result
 
     if len(all_results) == 0:
@@ -318,21 +301,44 @@ def main():
 
     # ========================================================
     # 10. Compare mean magnetization
+    #     Black dots at susceptibility peak temperatures
     # ========================================================
 
     plt.figure(figsize=(9, 6))
 
     for L, result in all_results.items():
 
+        T = result["temperatures"]
+        M = result["mean_magnetizations"]
+        chi = result["susceptibilities"]
+
+        # Magnetization curve
         plt.plot(
-            result["temperatures"],
-            result["mean_magnetizations"],
+            T,
+            M,
             marker="o",
             markersize=2.5,
             linewidth=1.5,
             label=f"L = {L}"
         )
 
+        # Find susceptibility peak
+        peak_index = np.argmax(chi)
+
+        peak_temperature = T[peak_index]
+        corresponding_magnetization = M[peak_index]
+
+        # Black dot at corresponding magnetization
+        plt.scatter(
+            peak_temperature,
+            corresponding_magnetization,
+            color="black",
+            marker="o",
+            s=25,
+            zorder=10
+        )
+
+    # Theoretical critical temperature only
     plt.axvline(
         x=THEORETICAL_TC,
         color="red",
@@ -366,6 +372,7 @@ def main():
 
     # ========================================================
     # 11. Compare susceptibility
+    #     No black dots. Red theoretical line only.
     # ========================================================
 
     plt.figure(figsize=(9, 6))
@@ -381,6 +388,7 @@ def main():
             label=f"L = {L}"
         )
 
+    # Theoretical critical temperature only
     plt.axvline(
         x=THEORETICAL_TC,
         color="red",
@@ -434,7 +442,6 @@ def main():
             f"Tc = {Tc:.4f}"
         )
 
-    # Save comparison CSV
     comparison_csv = os.path.join(
         OUTPUT_DIR,
         "critical_temperature_comparison.csv"
@@ -446,8 +453,6 @@ def main():
         newline="",
         encoding="utf-8"
     ) as f:
-
-        import csv
 
         writer = csv.writer(f)
 
