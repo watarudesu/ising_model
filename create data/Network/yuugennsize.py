@@ -1,4 +1,3 @@
-
 import os
 import numpy as np
 import matplotlib.pyplot as plt
@@ -10,16 +9,19 @@ import matplotlib.pyplot as plt
 INPUT_DIR = "ising_temperature_results"
 OUTPUT_DIR = "ising_temperature_results"
 
-LATTICE_SIZES = [5, 10, 15, 20]
+LATTICE_SIZES = [5, 10, 15, 20, 30, 40, 50]
 
 THEORETICAL_TC = 2.269
 
 # これまでのグラフと同じ色の対応
 COLORS = {
-    5: "tab:blue",
-    10: "tab:orange",
-    15: "tab:green",
-    20: "tab:red"
+    5: "C0",
+    10: "C1",
+    15: "C2",
+    20: "C3",
+    30: "C4",
+    40: "C5",
+    50: "C6"
 }
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -32,14 +34,14 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 inverse_L = []
 critical_temperatures = []
 
-print("===== Critical Temperatures =====")
+print("===== Critical Temperatures (Absolute Magnetization) =====")
 
 for L in LATTICE_SIZES:
 
     file_path = os.path.join(
         INPUT_DIR,
         f"L_{L}",
-        "calculated_results.npz"
+        "calculated_results_abs.npz"
     )
 
     if not os.path.exists(file_path):
@@ -47,9 +49,9 @@ for L in LATTICE_SIZES:
             f"File not found: {file_path}"
         )
 
-    data = np.load(file_path)
+    with np.load(file_path) as data:
 
-    Tc = float(data["critical_temperature"])
+        Tc = float(data["critical_temperature"])
 
     x = 1.0 / L
 
@@ -79,6 +81,7 @@ slope, intercept = np.polyfit(
     1
 )
 
+# L → ∞ の外挿値
 extrapolated_Tc = intercept
 
 # Fitted values
@@ -94,7 +97,10 @@ SS_tot = np.sum(
      np.mean(critical_temperatures)) ** 2
 )
 
-R_squared = 1 - SS_res / SS_tot
+if SS_tot == 0:
+    R_squared = np.nan
+else:
+    R_squared = 1 - SS_res / SS_tot
 
 
 # ==========================================
@@ -227,7 +233,7 @@ plt.tight_layout()
 
 output_path = os.path.join(
     OUTPUT_DIR,
-    "critical_temperature_finite_size_scaling.png"
+    "critical_temperature_finite_size_scaling_abs.png"
 )
 
 plt.savefig(
@@ -247,7 +253,7 @@ print(f"\nGraph saved: {output_path}")
 
 csv_path = os.path.join(
     OUTPUT_DIR,
-    "finite_size_scaling_results.csv"
+    "finite_size_scaling_results_abs.csv"
 )
 
 np.savetxt(
