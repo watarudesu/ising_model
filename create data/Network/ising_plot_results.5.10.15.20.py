@@ -1,4 +1,3 @@
-
 import os
 import glob
 import re
@@ -14,6 +13,7 @@ INPUT_DIR = "ising_temperature_results"
 OUTPUT_DIR = "ising_temperature_results"
 
 LATTICE_SIZES = [5, 10, 15, 20]
+COLOR_MAP = {5: "C0", 10: "C1", 15: "C2", 20: "C3"}
 
 THEORETICAL_TC = 2.269
 
@@ -127,6 +127,7 @@ def analyze_lattice(L):
     plt.plot(
         temperatures,
         mean_magnetizations,
+        color=COLOR_MAP[L],
         marker="o",
         markersize=3,
         linewidth=1.5
@@ -181,6 +182,7 @@ def analyze_lattice(L):
     plt.plot(
         temperatures,
         susceptibilities,
+        color=COLOR_MAP[L],
         marker="o",
         markersize=3,
         linewidth=1.5
@@ -316,6 +318,7 @@ def main():
         plt.plot(
             T,
             M,
+            color=COLOR_MAP[L],
             marker="o",
             markersize=2.5,
             linewidth=1.5,
@@ -382,6 +385,7 @@ def main():
         plt.plot(
             result["temperatures"],
             result["susceptibilities"],
+            color=COLOR_MAP[L],
             marker="o",
             markersize=2.5,
             linewidth=1.5,
