@@ -1,4 +1,3 @@
-
 import os
 import glob
 import re
@@ -33,8 +32,52 @@ THEORETICAL_TC = 2.269
 PEAK_T_MIN = 2.00
 PEAK_T_MAX = 3.00
 
-# Overwrite previous absolute-value results
+# Output suffix
 OUTPUT_SUFFIX = "_abs"
+
+
+# ============================================================
+# 1-1. Plot appearance settings
+# ============================================================
+
+FIGURE_SIZE = (11, 7)
+
+TITLE_SIZE = 20
+LABEL_SIZE = 18
+TICK_SIZE = 16
+LEGEND_SIZE = 15
+
+LINE_WIDTH = 2.0
+
+# Smaller marker sizes
+INDIVIDUAL_MARKER_SIZE = 1.5
+COMPARISON_MARKER_SIZE = 1.5
+PEAK_MARKER_SIZE = 12
+
+DPI = 300
+
+# Zoom graph settings
+ZOOM_X_MIN = 2.00
+ZOOM_X_MAX = 3.00
+
+ZOOM_Y_MIN = 0
+ZOOM_Y_MAX = 40
+
+
+# Apply font settings globally
+plt.rcParams.update({
+    "font.size": TICK_SIZE,
+    "axes.titlesize": TITLE_SIZE,
+    "axes.titleweight": "bold",
+    "axes.labelsize": LABEL_SIZE,
+    "axes.labelweight": "bold",
+    "xtick.labelsize": TICK_SIZE,
+    "ytick.labelsize": TICK_SIZE,
+    "legend.fontsize": LEGEND_SIZE,
+    "lines.linewidth": LINE_WIDTH,
+    "figure.dpi": DPI,
+    "savefig.dpi": DPI
+})
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
@@ -85,7 +128,6 @@ def find_critical_temperature(
     L
 ):
 
-    # Restrict peak search to 2.00 <= T <= 3.00
     peak_mask = (
         (temperatures >= PEAK_T_MIN)
         & (temperatures <= PEAK_T_MAX)
@@ -100,7 +142,6 @@ def find_critical_temperature(
 
     valid_indices = np.where(peak_mask)[0]
 
-    # Find maximum susceptibility within the range
     peak_index = valid_indices[
         np.argmax(susceptibilities[peak_mask])
     ]
@@ -173,9 +214,6 @@ def analyze_lattice(L):
                         f"Lattice size mismatch: {file_path}"
                     )
 
-        # Calculate mean absolute magnetization
-        # and absolute-value susceptibility
-
         mean_m, chi = calculate_observables(
             magnetization,
             T,
@@ -197,7 +235,7 @@ def analyze_lattice(L):
     susceptibilities = np.array(susceptibilities)
 
     # ========================================================
-    # 5-2. Find critical temperature within 2.00 - 3.00
+    # 5-2. Find critical temperature
     # ========================================================
 
     (
@@ -227,109 +265,226 @@ def analyze_lattice(L):
     #    Individual graph
     # ========================================================
 
-    plt.figure(figsize=(8, 5))
+    plt.figure(figsize=FIGURE_SIZE)
 
     plt.plot(
         temperatures,
         mean_magnetizations,
         color=COLOR_MAP[L],
         marker="o",
-        markersize=3,
-        linewidth=1.5
+        markersize=INDIVIDUAL_MARKER_SIZE,
+        linewidth=LINE_WIDTH
     )
 
-    # Theoretical critical temperature
     plt.axvline(
         x=THEORETICAL_TC,
         color="red",
         linestyle="--",
-        linewidth=1.5,
+        linewidth=2.0,
         label=f"Theoretical Tc = {THEORETICAL_TC}"
     )
 
-    # Susceptibility peak temperature
     plt.axvline(
         x=critical_temperature,
         color="black",
         linestyle=":",
-        linewidth=2,
+        linewidth=2.5,
         label=f"Susceptibility Peak Tc = {critical_temperature:.3f}"
     )
 
-    plt.xlabel("Temperature", fontsize=12)
-    plt.ylabel("Mean Absolute Magnetization", fontsize=12)
+    plt.xlabel(
+        "Temperature",
+        fontsize=LABEL_SIZE,
+        fontweight="bold"
+    )
+
+    plt.ylabel(
+        "Mean Absolute Magnetization",
+        fontsize=LABEL_SIZE,
+        fontweight="bold"
+    )
 
     plt.title(
         f"Mean Magnetization vs Temperature ({L}x{L})",
-        fontsize=14
+        fontsize=TITLE_SIZE,
+        fontweight="bold",
+        pad=15
     )
 
+    plt.xticks(fontsize=TICK_SIZE)
+    plt.yticks(fontsize=TICK_SIZE)
+
     plt.grid(True, alpha=0.3)
+    plt.legend(fontsize=LEGEND_SIZE, frameon=True)
+
     plt.tight_layout()
-    plt.legend()
 
     plt.savefig(
         os.path.join(
             output_path,
             f"mean_magnetization_vs_temperature{OUTPUT_SUFFIX}.png"
         ),
-        dpi=300
+        dpi=DPI,
+        bbox_inches="tight"
     )
 
     plt.close()
 
     # ========================================================
     # 7. Absolute-value Susceptibility vs Temperature
-    #    Individual graph
+    #    Individual graph (Original range)
     # ========================================================
 
-    plt.figure(figsize=(8, 5))
+    plt.figure(figsize=FIGURE_SIZE)
 
     plt.plot(
         temperatures,
         susceptibilities,
         color=COLOR_MAP[L],
         marker="o",
-        markersize=3,
-        linewidth=1.5
+        markersize=INDIVIDUAL_MARKER_SIZE,
+        linewidth=LINE_WIDTH
     )
 
-    # Theoretical critical temperature
     plt.axvline(
         x=THEORETICAL_TC,
         color="red",
         linestyle="--",
-        linewidth=1.5,
+        linewidth=2.0,
         label=f"Theoretical Tc = {THEORETICAL_TC}"
     )
 
-    # Susceptibility peak temperature
     plt.axvline(
         x=critical_temperature,
         color="black",
         linestyle=":",
-        linewidth=2,
+        linewidth=2.5,
         label=f"Susceptibility Peak Tc = {critical_temperature:.3f}"
     )
 
-    plt.xlabel("Temperature", fontsize=12)
-    plt.ylabel("Absolute-value Susceptibility", fontsize=12)
+    plt.xlabel(
+        "Temperature",
+        fontsize=LABEL_SIZE,
+        fontweight="bold"
+    )
+
+    plt.ylabel(
+        "Absolute-value Susceptibility",
+        fontsize=LABEL_SIZE,
+        fontweight="bold"
+    )
 
     plt.title(
         f"Absolute-value Susceptibility vs Temperature ({L}x{L})",
-        fontsize=14
+        fontsize=TITLE_SIZE,
+        fontweight="bold",
+        pad=15
     )
 
+    plt.xticks(fontsize=TICK_SIZE)
+    plt.yticks(fontsize=TICK_SIZE)
+
     plt.grid(True, alpha=0.3)
+    plt.legend(fontsize=LEGEND_SIZE, frameon=True)
+
     plt.tight_layout()
-    plt.legend()
 
     plt.savefig(
         os.path.join(
             output_path,
             f"susceptibility_vs_temperature{OUTPUT_SUFFIX}.png"
         ),
-        dpi=300
+        dpi=DPI,
+        bbox_inches="tight"
+    )
+
+    plt.close()
+
+    # ========================================================
+    # 7-1. Absolute-value Susceptibility vs Temperature
+    #      Individual zoomed graph
+    #      T = 2.00 - 3.00, Chi = 0 - 40
+    # ========================================================
+
+    zoom_mask = (
+        (temperatures >= ZOOM_X_MIN)
+        & (temperatures <= ZOOM_X_MAX)
+    )
+
+    zoom_temperatures = temperatures[zoom_mask]
+    zoom_susceptibilities = susceptibilities[zoom_mask]
+
+    if len(zoom_temperatures) == 0:
+
+        raise ValueError(
+            f"No data points found in zoom range "
+            f"{ZOOM_X_MIN} - {ZOOM_X_MAX} for L={L}"
+        )
+
+    plt.figure(figsize=FIGURE_SIZE)
+
+    plt.plot(
+        zoom_temperatures,
+        zoom_susceptibilities,
+        color=COLOR_MAP[L],
+        marker="o",
+        markersize=INDIVIDUAL_MARKER_SIZE,
+        linewidth=LINE_WIDTH
+    )
+
+    plt.axvline(
+        x=THEORETICAL_TC,
+        color="red",
+        linestyle="--",
+        linewidth=2.0,
+        label=f"Theoretical Tc = {THEORETICAL_TC}"
+    )
+
+    plt.axvline(
+        x=critical_temperature,
+        color="black",
+        linestyle=":",
+        linewidth=2.5,
+        label=f"Susceptibility Peak Tc = {critical_temperature:.3f}"
+    )
+
+    plt.xlabel(
+        "Temperature",
+        fontsize=LABEL_SIZE,
+        fontweight="bold"
+    )
+
+    plt.ylabel(
+        "Absolute-value Susceptibility",
+        fontsize=LABEL_SIZE,
+        fontweight="bold"
+    )
+
+    plt.title(
+        f"Absolute-value Susceptibility vs Temperature ({L}x{L})",
+        fontsize=TITLE_SIZE,
+        fontweight="bold",
+        pad=15
+    )
+
+    plt.xlim(ZOOM_X_MIN, ZOOM_X_MAX)
+    plt.ylim(ZOOM_Y_MIN, ZOOM_Y_MAX)
+
+    plt.xticks(fontsize=TICK_SIZE)
+    plt.yticks(fontsize=TICK_SIZE)
+
+    plt.grid(True, alpha=0.3)
+    plt.legend(fontsize=LEGEND_SIZE, frameon=True)
+
+    plt.tight_layout()
+
+    plt.savefig(
+        os.path.join(
+            output_path,
+            f"susceptibility_vs_temperature{OUTPUT_SUFFIX}_zoom.png"
+        ),
+        dpi=DPI,
+        bbox_inches="tight"
     )
 
     plt.close()
@@ -409,10 +564,15 @@ def main():
     print(" Absolute Susceptibility Analysis")
     print("==========================================")
     print("Lattice sizes:", LATTICE_SIZES)
+
     print(
         f"Peak search range: "
         f"{PEAK_T_MIN:.2f} - {PEAK_T_MAX:.2f}"
     )
+
+    print("Zoom graph X range:", ZOOM_X_MIN, "-", ZOOM_X_MAX)
+    print("Zoom graph Y range:", ZOOM_Y_MIN, "-", ZOOM_Y_MAX)
+
     print("Using existing time-series data")
     print("No new simulations will be performed.")
     print("Previous _abs files will be overwritten.")
@@ -429,61 +589,71 @@ def main():
     #     Black dots at susceptibility peak temperatures
     # ========================================================
 
-    plt.figure(figsize=(11, 7))
+    plt.figure(figsize=FIGURE_SIZE)
 
     for L, result in all_results.items():
 
         T = result["temperatures"]
         M = result["mean_magnetizations"]
-        chi = result["susceptibilities"]
 
-        # Mean absolute magnetization curve
         plt.plot(
             T,
             M,
             color=COLOR_MAP[L],
             marker="o",
-            markersize=2.5,
-            linewidth=1.5,
+            markersize=COMPARISON_MARKER_SIZE,
+            linewidth=LINE_WIDTH,
             label=f"L = {L}"
         )
 
-        # Find susceptibility peak within 2.00 - 3.00
         peak_index = result["peak_index"]
 
         peak_temperature = T[peak_index]
         corresponding_magnetization = M[peak_index]
 
-        # Black dot at corresponding magnetization
         plt.scatter(
             peak_temperature,
             corresponding_magnetization,
             color="black",
             marker="o",
-            s=25,
+            s=PEAK_MARKER_SIZE,
             zorder=10
         )
 
-    # Theoretical critical temperature
     plt.axvline(
         x=THEORETICAL_TC,
         color="red",
         linestyle="--",
-        linewidth=1.5,
+        linewidth=2.0,
         label=f"Theoretical Tc = {THEORETICAL_TC}"
     )
 
-    plt.xlabel("Temperature", fontsize=12)
-    plt.ylabel("Mean Absolute Magnetization", fontsize=12)
+    plt.xlabel(
+        "Temperature",
+        fontsize=LABEL_SIZE,
+        fontweight="bold"
+    )
+
+    plt.ylabel(
+        "Mean Absolute Magnetization",
+        fontsize=LABEL_SIZE,
+        fontweight="bold"
+    )
 
     plt.title(
         "Mean Magnetization vs Temperature "
         "for Different Lattice Sizes",
-        fontsize=14
+        fontsize=TITLE_SIZE,
+        fontweight="bold",
+        pad=15
     )
 
+    plt.xticks(fontsize=TICK_SIZE)
+    plt.yticks(fontsize=TICK_SIZE)
+
     plt.grid(True, alpha=0.3)
-    plt.legend()
+    plt.legend(fontsize=LEGEND_SIZE, frameon=True)
+
     plt.tight_layout()
 
     plt.savefig(
@@ -491,17 +661,18 @@ def main():
             OUTPUT_DIR,
             f"mean_magnetization_comparison{OUTPUT_SUFFIX}.png"
         ),
-        dpi=300
+        dpi=DPI,
+        bbox_inches="tight"
     )
 
     plt.close()
 
     # ========================================================
     # 12. Compare absolute-value susceptibility
-    #     No black dots
+    #     Original range
     # ========================================================
 
-    plt.figure(figsize=(11, 7))
+    plt.figure(figsize=FIGURE_SIZE)
 
     for L, result in all_results.items():
 
@@ -510,8 +681,86 @@ def main():
             result["susceptibilities"],
             color=COLOR_MAP[L],
             marker="o",
-            markersize=2.5,
-            linewidth=1.5,
+            markersize=COMPARISON_MARKER_SIZE,
+            linewidth=LINE_WIDTH,
+            label=f"L = {L}"
+        )
+
+    plt.axvline(
+        x=THEORETICAL_TC,
+        color="red",
+        linestyle="--",
+        linewidth=2.0,
+        label=f"Theoretical Tc = {THEORETICAL_TC}"
+    )
+
+    plt.xlabel(
+        "Temperature",
+        fontsize=LABEL_SIZE,
+        fontweight="bold"
+    )
+
+    plt.ylabel(
+        "Absolute-value Susceptibility",
+        fontsize=LABEL_SIZE,
+        fontweight="bold"
+    )
+
+    plt.title(
+        "Absolute-value Susceptibility vs Temperature "
+        "for Different Lattice Sizes",
+        fontsize=TITLE_SIZE,
+        fontweight="bold",
+        pad=15
+    )
+
+    plt.xticks(fontsize=TICK_SIZE)
+    plt.yticks(fontsize=TICK_SIZE)
+
+    plt.grid(True, alpha=0.3)
+    plt.legend(fontsize=LEGEND_SIZE, frameon=True)
+
+    plt.tight_layout()
+
+    plt.savefig(
+        os.path.join(
+            OUTPUT_DIR,
+            f"susceptibility_comparison{OUTPUT_SUFFIX}.png"
+        ),
+        dpi=DPI,
+        bbox_inches="tight"
+    )
+
+    plt.close()
+
+    # ========================================================
+    # 12-1. Compare absolute-value susceptibility
+    #       Zoomed graph
+    #       T = 2.00 - 3.00, Chi = 0 - 40
+    # ========================================================
+
+    plt.figure(figsize=FIGURE_SIZE)
+
+    for L, result in all_results.items():
+
+        T = result["temperatures"]
+        chi = result["susceptibilities"]
+
+        zoom_mask = (
+            (T >= ZOOM_X_MIN)
+            & (T <= ZOOM_X_MAX)
+        )
+
+        zoom_T = T[zoom_mask]
+        zoom_chi = chi[zoom_mask]
+
+        plt.plot(
+            zoom_T,
+            zoom_chi,
+            color=COLOR_MAP[L],
+            marker="o",
+            markersize=COMPARISON_MARKER_SIZE,
+            linewidth=LINE_WIDTH,
             label=f"L = {L}"
         )
 
@@ -520,29 +769,48 @@ def main():
         x=THEORETICAL_TC,
         color="red",
         linestyle="--",
-        linewidth=1.5,
+        linewidth=2.0,
         label=f"Theoretical Tc = {THEORETICAL_TC}"
     )
 
-    plt.xlabel("Temperature", fontsize=12)
-    plt.ylabel("Absolute-value Susceptibility", fontsize=12)
+    plt.xlabel(
+        "Temperature",
+        fontsize=LABEL_SIZE,
+        fontweight="bold"
+    )
+
+    plt.ylabel(
+        "Absolute-value Susceptibility",
+        fontsize=LABEL_SIZE,
+        fontweight="bold"
+    )
 
     plt.title(
         "Absolute-value Susceptibility vs Temperature "
-        "for Different Lattice Sizes",
-        fontsize=14
+        "for Different Lattice Sizes (Zoomed)",
+        fontsize=TITLE_SIZE,
+        fontweight="bold",
+        pad=15
     )
 
+    plt.xlim(ZOOM_X_MIN, ZOOM_X_MAX)
+    plt.ylim(ZOOM_Y_MIN, ZOOM_Y_MAX)
+
+    plt.xticks(fontsize=TICK_SIZE)
+    plt.yticks(fontsize=TICK_SIZE)
+
     plt.grid(True, alpha=0.3)
-    plt.legend()
+    plt.legend(fontsize=LEGEND_SIZE, frameon=True)
+
     plt.tight_layout()
 
     plt.savefig(
         os.path.join(
             OUTPUT_DIR,
-            f"susceptibility_comparison{OUTPUT_SUFFIX}.png"
+            f"susceptibility_comparison{OUTPUT_SUFFIX}_zoom.png"
         ),
-        dpi=300
+        dpi=DPI,
+        bbox_inches="tight"
     )
 
     plt.close()
